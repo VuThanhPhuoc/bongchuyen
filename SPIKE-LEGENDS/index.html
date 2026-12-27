@@ -1,0 +1,126 @@
+<!DOCTYPE html> <!-- Khai báo tài liệu chuẩn HTML5 -->
+<html lang="vi"> <!-- Thiết lập ngôn ngữ trang là Tiếng Việt -->
+<head> <!-- Phần khai báo metadata và tài nguyên của trang -->
+  <meta charset="UTF-8" /> <!-- Mã hóa ký tự UTF-8 để hiển thị tiếng Việt đúng -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Co giãn hiển thị theo kích thước màn hình -->
+  <title>SPIKE LEGENDS — Story Mode</title> <!-- Tiêu đề hiển thị trên tab trình duyệt -->
+  <link rel="stylesheet" href="style.css" /> <!-- Liên kết file CSS giao diện -->
+</head> <!-- Kết thúc phần head -->
+<body> <!-- Bắt đầu phần nội dung hiển thị -->
+  <div id="app"> <!-- Khung ứng dụng chính bọc toàn bộ giao diện -->
+
+    <!-- MÀN HÌNH CHÍNH (CHỈ 1 CHẾ ĐỘ STORY + NÂNG CẤP ĐỘI HÌNH) -->
+    <section id="screen-menu" class="ui-screen active"> <!-- Màn hình menu mở đầu mặc định kích hoạt -->
+      <div class="menu-header"> <!-- Thanh thông tin tài nguyên ở trên cùng menu -->
+        <div class="badge">STORY EDITION</div> <!-- Nhãn phiên bản chế độ cốt truyện -->
+        <div class="wallet"> <!-- Khối hiển thị sao và tiến độ chương -->
+          <span>★ <b id="menu-coins">500</b></span> <!-- Số sao hiện tại (đồng bộ từ SaveData) -->
+          <span id="menu-progress">0/4 CHƯƠNG</span> <!-- Số chương Story đã hoàn thành -->
+        </div> <!-- Kết thúc khối wallet -->
+      </div> <!-- Kết thúc menu-header -->
+
+      <div class="hero-box"> <!-- Khối tiêu đề trung tâm -->
+        <h1>SPIKE LEGENDS</h1> <!-- Tên game lớn -->
+        <p>Chế độ Story 3v3 • AI thông minh đỡ bước 1, chuyền 2 có nhịp, đập trên lưới</p> <!-- Mô tả ngắn -->
+        <div class="menu-actions"> <!-- Nhóm nút điều hướng chính -->
+          <button class="btn-anime primary" onclick="UI.openScreen('story')">CHƠI STORY ▶</button> <!-- Mở màn chọn chương Story -->
+          <button class="btn-anime" onclick="UI.openScreen('roster')">ĐỘI HÌNH & NÂNG CẤP</button> <!-- Mở màn quản lý đội hình/nâng cấp -->
+        </div> <!-- Kết thúc menu-actions -->
+      </div> <!-- Kết thúc hero-box -->
+    </section> <!-- Kết thúc screen-menu -->
+
+    <!-- MÀN HÌNH CHỌN CHƯƠNG STORY -->
+    <section id="screen-story" class="ui-screen"> <!-- Màn hình danh sách các chương cốt truyện -->
+      <div class="top-bar"> <!-- Thanh điều hướng phía trên -->
+        <button class="btn-back" onclick="UI.openScreen('menu')">← MENU</button> <!-- Quay lại màn hình chính -->
+        <h2>STORY MODE — HÀNH TRÌNH VÔ ĐỊCH</h2> <!-- Tiêu đề màn hình Story -->
+        <span class="wallet-chip">★ <b class="sync-coins">500</b></span> <!-- Hiển thị số sao đồng bộ -->
+      </div> <!-- Kết thúc top-bar -->
+      <div id="story-chapters" class="story-grid"></div> <!-- Vùng chứa các thẻ chương được render bằng JS -->
+    </section> <!-- Kết thúc screen-story -->
+
+    <!-- MÀN HÌNH ĐỘI HÌNH & NÂNG CẤP -->
+    <section id="screen-roster" class="ui-screen"> <!-- Màn hình chọn VĐV 3 vị trí và nâng cấp chỉ số -->
+      <div class="top-bar"> <!-- Thanh điều hướng -->
+        <button class="btn-back" onclick="UI.openScreen('menu')">← MENU</button> <!-- Quay lại menu -->
+        <h2>ĐỘI HÌNH & NÂNG CẤP VĐV</h2> <!-- Tiêu đề màn hình -->
+        <span class="wallet-chip">★ <b class="sync-coins">500</b></span> <!-- Số sao hiện tại -->
+      </div> <!-- Kết thúc top-bar -->
+
+      <div class="roster-layout"> <!-- Bố cục chia 2 cột: danh sách VĐV bên trái, chi tiết bên phải -->
+        <div> <!-- Cột trái -->
+          <div class="lineup-bar"> <!-- 3 ô chọn nhân vật cho 3 vị trí sân -->
+            <button class="slot-btn active" data-slot="spiker" onclick="UI.selectSlot('spiker')">SPIKER: <b id="slot-spiker-name">-</b></button> <!-- Ô chủ công -->
+            <button class="slot-btn" data-slot="setter" onclick="UI.selectSlot('setter')">SETTER: <b id="slot-setter-name">-</b></button> <!-- Ô chuyền hai -->
+            <button class="slot-btn" data-slot="receiver" onclick="UI.selectSlot('receiver')">RECEIVER: <b id="slot-receiver-name">-</b></button> <!-- Ô đỡ bước 1 -->
+          </div> <!-- Kết thúc lineup-bar -->
+          <div id="roster-cards" class="cards-grid"></div> <!-- Lưới thẻ các VĐV -->
+        </div> <!-- Kết thúc cột trái -->
+        <aside id="roster-detail" class="detail-panel"></aside> <!-- Bảng chi tiết & nâng cấp chỉ số VĐV đang chọn -->
+      </div> <!-- Kết thúc roster-layout -->
+    </section> <!-- Kết thúc screen-roster -->
+
+    <!-- HUD TRONG TRẬN ĐẤU -->
+    <div id="hud-match" class="hud hidden"> <!-- Lớp phủ điểm số và điều khiển khi đang thi đấu -->
+      <div class="scoreboard"> <!-- Bảng tỷ số trên cùng -->
+        <div class="team-box"> <!-- Thông tin đội trái (người chơi) -->
+          <span id="hud-team-a">YOUR TEAM</span> <!-- Tên đội trái -->
+          <b id="hud-score-a">0</b> <!-- Điểm set hiện tại của đội trái -->
+        </div> <!-- Kết thúc team-box -->
+        <div class="meta-box"> <!-- Thông tin chương và set -->
+          <div id="hud-mode-label">CHAPTER 1 • SET 1</div> <!-- Nhãn chương & set -->
+          <div id="hud-target-pts">25 ĐIỂM (CÁCH 2)</div> <!-- Điều kiện thắng set -->
+        </div> <!-- Kết thúc meta-box -->
+        <div class="team-box right"> <!-- Thông tin đội phải (AI đối thủ) -->
+          <span id="hud-team-b">SEIJOH</span> <!-- Tên đội phải -->
+          <b id="hud-score-b">0</b> <!-- Điểm set hiện tại của đội phải -->
+        </div> <!-- Kết thúc team-box -->
+      </div> <!-- Kết thúc scoreboard -->
+
+      <div id="action-banner" class="banner hidden"></div> <!-- Banner thông báo pha bóng / lỗi luật -->
+
+      <div class="bottom-hud"> <!-- Thanh trạng thái nhân vật đang điều khiển ở góc dưới -->
+        <div class="ctrl-info"> <!-- Tên và vai trò VĐV đang sáng đèn -->
+          <span id="hud-active-role">SPIKER</span> — <b id="hud-active-name">HINATA</b> <!-- Vai trò + tên -->
+        </div> <!-- Kết thúc ctrl-info -->
+        <div class="bars"> <!-- Thanh thể lực và lực đập -->
+          <div class="bar"><div id="hud-stamina-fill" class="fill stamina"></div></div> <!-- Thanh thể lực -->
+          <div class="bar"><div id="hud-charge-fill" class="fill charge"></div></div> <!-- Thanh gồng đập -->
+        </div> <!-- Kết thúc bars -->
+        <div class="hud-btns"> <!-- Nút tạm dừng & thoát -->
+          <button class="btn-mini" onclick="Game.togglePause()">PAUSE</button> <!-- Tạm dừng trận -->
+          <button class="btn-mini" onclick="Game.quitToMenu()">THOÁT</button> <!-- Về menu -->
+        </div> <!-- Kết thúc hud-btns -->
+      </div> <!-- Kết thúc bottom-hud -->
+    </div> <!-- Kết thúc hud-match -->
+
+    <!-- MÀN HÌNH TẠM DỪNG -->
+    <section id="screen-pause" class="ui-screen overlay"> <!-- Modal tạm dừng giữa trận -->
+      <div class="modal"> <!-- Hộp thoại trung tâm -->
+        <h2>TẠM DỪNG</h2> <!-- Tiêu đề -->
+        <button class="btn-anime primary" onclick="Game.togglePause()">TIẾP TỤC</button> <!-- Tiếp tục thi đấu -->
+        <button class="btn-anime" onclick="Game.restartMatch()">CHƠI LẠI CHƯƠNG</button> <!-- Chơi lại từ đầu -->
+        <button class="btn-anime" onclick="Game.quitToMenu()">VỀ MENU</button> <!-- Về màn hình chính -->
+      </div> <!-- Kết thúc modal -->
+    </section> <!-- Kết thúc screen-pause -->
+
+    <!-- MÀN HÌNH KẾT QUẢ TRẬN ĐẤU -->
+    <section id="screen-result" class="ui-screen overlay"> <!-- Modal tổng kết thắng/thua -->
+      <div class="modal"> <!-- Hộp thoại kết quả -->
+        <div id="result-badge" class="badge">VICTORY</div> <!-- Nhãn thắng/thua -->
+        <h2 id="result-title">CHIẾN THẮNG!</h2> <!-- Tiêu đề kết quả -->
+        <p id="result-score-line">SET 2 - 0</p> <!-- Tỷ số set -->
+        <div class="rewards"> <!-- Phần thưởng nhận được -->
+          <span>Thưởng: <b id="reward-coins">+200 ★</b></span> <!-- Sao thưởng -->
+          <span id="reward-unlock" class="hidden"></span> <!-- Thông báo mở khóa chương tiếp -->
+        </div> <!-- Kết thúc rewards -->
+        <button class="btn-anime primary" onclick="UI.handleResultNext()">TIẾP TỤC STORY</button> <!-- Về danh sách chương -->
+      </div> <!-- Kết thúc modal -->
+    </section> <!-- Kết thúc screen-result -->
+
+    <canvas id="gameCanvas" width="1280" height="720"></canvas> <!-- Khung vẽ Canvas 2D độ phân giải 1280x720 -->
+  </div> <!-- Kết thúc #app -->
+
+  <script src="game.js"></script> <!-- Nạp engine game và AI -->
+</body> <!-- Kết thúc body -->
+</html> <!-- Kết thúc html -->

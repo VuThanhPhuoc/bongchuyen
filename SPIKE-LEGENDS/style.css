@@ -1,0 +1,58 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; } /* Reset lề và thiết lập font mặc định */
+html, body, #app { width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #f8fafc; } /* Khóa cuộn toàn trang, nền tối */
+
+#gameCanvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #0f172a; } /* Canvas full màn hình giữ tỷ lệ */
+
+.ui-screen { position: fixed; inset: 0; display: none; flex-direction: column; padding: 28px 40px; background: radial-gradient(circle at top, #1e293b, #090d16 72%); z-index: 20; } /* Lớp màn hình UI ẩn mặc định */
+.ui-screen.active { display: flex; } /* Hiển thị màn hình đang được chọn */
+.ui-screen.overlay { background: rgba(2, 6, 23, 0.78); align-items: center; justify-content: center; z-index: 40; } /* Lớp modal mờ đè lên canvas */
+
+.menu-header, .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; } /* Căn ngang thanh trên */
+.badge { background: #f97316; color: #fff; font-weight: 900; padding: 6px 14px; border-radius: 999px; font-size: 12px; letter-spacing: 1px; } /* Nhãn nổi bật */
+.wallet, .wallet-chip { display: flex; gap: 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; padding: 8px 16px; border-radius: 999px; font-weight: 700; color: #facc15; } /* Thẻ hiển thị sao */
+
+.hero-box { margin: auto; text-align: center; max-width: 680px; } /* Căn giữa khối tiêu đề menu */
+.hero-box h1 { font-size: 64px; font-weight: 950; letter-spacing: 2px; background: linear-gradient(90deg, #38bdf8, #f97316, #facc15); -webkit-background-clip: text; color: transparent; } /* Chữ gradient nổi bật */
+.hero-box p { color: #cbd5e1; margin: 12px 0 28px; font-size: 16px; } /* Mô tả ngắn */
+.menu-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; } /* Nhóm nút menu */
+
+.btn-anime { border: 1px solid #475569; background: #1e293b; color: #f8fafc; padding: 14px 28px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; transition: 0.15s; } /* Nút chính */
+.btn-anime:hover:not(:disabled) { transform: translateY(-2px); border-color: #38bdf8; } /* Hiệu ứng hover */
+.btn-anime.primary { background: linear-gradient(135deg, #f97316, #ea580c); border: none; color: #fff; } /* Nút ưu tiên màu cam */
+.btn-anime:disabled { opacity: 0.45; cursor: not-allowed; } /* Trạng thái khóa nút */
+.btn-back, .btn-mini { border: 1px solid #475569; background: #0f172a; color: #e2e8f0; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; } /* Nút phụ nhỏ */
+
+.story-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; } /* Lưới thẻ chương Story */
+.story-card { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; } /* Thẻ chương */
+.story-card.cleared { border-color: #22c55e; } /* Viền xanh khi đã qua màn */
+.story-card.locked { opacity: 0.55; } /* Làm mờ chương chưa mở */
+
+.roster-layout { margin-top: 20px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; flex: 1; min-height: 0; } /* Bố cục đội hình 2 cột */
+.lineup-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; } /* Hàng nút 3 vị trí */
+.slot-btn { flex: 1; min-width: 150px; padding: 10px 14px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; font-weight: 700; } /* Nút vị trí */
+.slot-btn.active { border-color: #f97316; color: #fff; background: rgba(249, 115, 22, 0.18); } /* Vị trí đang chọn */
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; } /* Lưới thẻ nhân vật */
+.char-card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 14px; cursor: pointer; } /* Thẻ nhân vật */
+.detail-panel { background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; } /* Bảng nâng cấp */
+.stat-row { margin-top: 6px; } /* Hàng chỉ số */
+.stat-track { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 4px; } /* Thanh nền chỉ số */
+.stat-fill { height: 100%; background: #38bdf8; } /* Thanh giá trị chỉ số */
+
+.hud { position: fixed; inset: 0; pointer-events: none; z-index: 30; padding: 18px 24px; display: flex; flex-direction: column; justify-content: space-between; } /* Lớp HUD không chặn chuột */
+.scoreboard { margin: 0 auto; display: flex; align-items: center; gap: 18px; background: rgba(2, 6, 23, 0.85); border: 1px solid #334155; padding: 10px 22px; border-radius: 18px; } /* Bảng tỷ số */
+.team-box { display: flex; align-items: center; gap: 12px; font-weight: 800; } /* Khối điểm từng đội */
+.team-box b { font-size: 28px; color: #facc15; } /* Số điểm lớn */
+.meta-box { text-align: center; font-size: 12px; color: #94a3b8; } /* Thông tin set */
+
+.banner { margin: auto; background: rgba(2, 6, 23, 0.9); border: 2px solid #f97316; color: #fff; padding: 10px 26px; border-radius: 999px; font-weight: 900; font-size: 20px; } /* Banner pha bóng */
+.bottom-hud { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(2, 6, 23, 0.82); border: 1px solid #334155; padding: 10px 16px; border-radius: 14px; pointer-events: auto; } /* Thanh dưới cùng */
+.bars { display: flex; flex-direction: column; gap: 6px; width: 220px; } /* Khối 2 thanh trạng thái */
+.bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; } /* Khung thanh */
+.fill.stamina { height: 100%; background: #22c55e; } /* Màu thể lực */
+.fill.charge { height: 100%; background: #f97316; } /* Màu lực đập */
+.hud-btns { display: flex; gap: 8px; } /* Nhóm nút pause/thoát */
+
+.modal { background: #0f172a; border: 1px solid #475569; border-radius: 22px; padding: 32px; width: min(440px, 92vw); display: flex; flex-direction: column; gap: 14px; text-align: center; } /* Hộp thoại modal */
+.rewards { display: flex; justify-content: center; gap: 14px; color: #facc15; font-weight: 700; } /* Khối phần thưởng */
+.hidden { display: none !important; } /* Lớp ẩn bắt buộc */
